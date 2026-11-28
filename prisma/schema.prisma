@@ -1,0 +1,134 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  SOLD
+}
+
+enum Fuel {
+  ESSENCE
+  DIESEL
+  HYBRIDE
+  ELECTRIQUE
+  GPL
+}
+
+enum Transmission {
+  MANUELLE
+  AUTOMATIQUE
+}
+
+enum Category {
+  BERLINE
+  SUV
+  PICKUP
+  CITADINE
+  MONOSPACE
+  COUPE
+  UTILITAIRE
+}
+
+enum SoldDisplay {
+  PUBLIC
+  ON_REQUEST
+}
+
+model Vehicle {
+  id            String        @id @default(cuid())
+  reference     String        @unique
+  slug          String        @unique
+  brand         String
+  model         String
+  year          Int
+  mileage       Int
+  fuel          Fuel
+  transmission  Transmission
+  category      Category
+  engine        String?
+  price         Int
+  showSoldPrice Boolean       @default(false)
+  location      String        @default("Ngousso, Yaoundé")
+  description   String        @db.Text
+  features      String[]
+  status        VehicleStatus @default(AVAILABLE)
+  published     Boolean       @default(true)
+  isDemo        Boolean       @default(false)
+  soldAt        DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  photos        Photo[]
+  testimonials  Testimonial[]
+
+  @@index([status, published])
+  @@index([brand, model])
+}
+
+model Photo {
+  id        String  @id @default(cuid())
+  url       String
+  publicId  String?
+  position  Int     @default(0)
+  vehicleId String
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@index([vehicleId, position])
+}
+
+model Testimonial {
+  id             String    @id @default(cuid())
+  authorName     String
+  authorPhotoUrl String?
+  content        String    @db.Text
+  rating         Int?
+  purchaseDate   DateTime?
+  showDate       Boolean   @default(false)
+  consent        Boolean   @default(false)
+  published      Boolean   @default(true)
+  vehicleId      String?
+  vehicle        Vehicle?  @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  createdAt      DateTime  @default(now())
+}
+
+model Settings {
+  id           Int         @id @default(1)
+  phone        String      @default("")
+  whatsapp     String      @default("")
+  email        String      @default("")
+  address      String      @default("Ngousso, Yaoundé, Cameroun")
+  hours        String      @default("")
+  facebook     String      @default("")
+  instagram    String      @default("")
+  tiktok       String      @default("")
+  youtube      String      @default("")
+  heroImageUrl String      @default("")
+  aboutText    String      @default("") @db.Text
+  legalText    String      @default("") @db.Text
+  soldDisplay  SoldDisplay @default(PUBLIC)
+  updatedAt    DateTime    @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  message   String   @db.Text
+  vehicleRef String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

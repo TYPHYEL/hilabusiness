@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Rouge d'accentuation : ajustez-le à la teinte exacte du logo (une seule ligne à modifier). */
+  --brand-rgb: 211 23 30;
+  --brand-dark-rgb: 168 15 21;
+  --brand: rgb(var(--brand-rgb));
+  --brand-dark: rgb(var(--brand-dark-rgb));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-white font-sans text-graphite antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Sora", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold tracking-wide transition duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-white shadow-lg shadow-brand/20 hover:bg-brand-dark;
+  }
+  .btn-dark {
+    @apply btn bg-ink text-white hover:bg-graphite;
+  }
+  .btn-outline {
+    @apply btn border border-white/40 text-white hover:border-white hover:bg-white/10;
+  }
+  .btn-outline-dark {
+    @apply btn border border-ink/20 text-ink hover:border-ink hover:bg-ink hover:text-white;
+  }
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.28em] text-brand;
+  }
+  .h-section {
+    @apply mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl;
+  }
+  .field {
+    @apply w-full rounded-xl border border-black/10 bg-white px-4 py-3 text-sm text-ink outline-none transition placeholder:text-black/35 focus:border-brand focus:ring-2 focus:ring-brand/20;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-wider text-black/55;
+  }
+}
+
+/* Révélation douce au défilement */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    animation-duration: 0.01ms !important;
+  }
+}
