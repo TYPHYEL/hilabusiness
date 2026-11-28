@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
 import { deleteVehicle, togglePublished, toggleSold } from "./actions";
@@ -12,12 +13,87 @@ export default async function AdminVehicles() {
 
   return (
     <div className="max-w-6xl">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink">Véhicules ({vehicles.length})</h1>
-        <Link href="/admin/vehicules/nouveau" className="btn-primary">Ajouter</Link>
+        <Link href="/admin/vehicules/nouveau" className="btn-primary shrink-0">Ajouter</Link>
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-2xl border border-black/5 bg-white shadow-sm">
+      {/* Cartes — mobile */}
+      <div className="mt-6 space-y-4 md:hidden">
+        {vehicles.length === 0 && (
+          <div className="rounded-2xl border border-black/5 bg-white p-10 text-center text-sm text-black/50 shadow-sm">
+            Aucun véhicule. Ajoutez le premier.
+          </div>
+        )}
+        {vehicles.map((v) => (
+          <div key={v.id} className="overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm">
+            <div className="flex gap-4 p-4">
+              <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-xl bg-zinc-200">
+                {v.photos[0] && (
+                  <Image src={v.photos[0].url} alt="" fill sizes="128px" className="object-cover" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-display truncate text-base font-bold text-ink">
+                  {v.brand} {v.model} {v.year}
+                  {v.isDemo && (
+                    <span className="ml-2 rounded bg-amber-300 px-1.5 py-0.5 align-middle text-[10px] font-bold uppercase">
+                      Exemple
+                    </span>
+                  )}
+                </p>
+                <p className="mt-0.5 text-xs text-black/45">{v.reference}</p>
+                <p className="mt-1.5 font-display text-lg font-extrabold text-ink">{formatPrice(v.price)}</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                      v.status === "SOLD" ? "bg-brand text-white" : "bg-green-100 text-green-800"
+                    }`}
+                  >
+                    {v.status === "SOLD" ? "Vendu" : "Disponible"}
+                  </span>
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                      v.published ? "bg-ink/5 text-ink" : "bg-black/5 text-black/40"
+                    }`}
+                  >
+                    {v.published ? "Publié" : "Masqué"}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2 border-t border-black/5 bg-mist/60 p-3">
+              <Link
+                href={`/admin/vehicules/${v.id}`}
+                className="rounded-xl bg-ink py-2.5 text-center text-xs font-bold text-white transition hover:bg-graphite"
+              >
+                Modifier
+              </Link>
+              <form action={toggleSold.bind(null, v.id)}>
+                <button className="w-full rounded-xl border border-black/15 bg-white py-2.5 text-xs font-bold text-ink transition hover:bg-mist">
+                  {v.status === "SOLD" ? "Remettre en vente" : "Marquer vendu"}
+                </button>
+              </form>
+              <form action={togglePublished.bind(null, v.id)}>
+                <button className="w-full rounded-xl border border-black/15 bg-white py-2.5 text-xs font-bold text-ink transition hover:bg-mist">
+                  {v.published ? "Masquer" : "Publier"}
+                </button>
+              </form>
+              <form action={deleteVehicle.bind(null, v.id)}>
+                <ConfirmButton
+                  message="Supprimer définitivement ce véhicule et ses photos ?"
+                  className="w-full rounded-xl border border-red-200 bg-white py-2.5 text-xs font-bold text-brand transition hover:bg-red-50"
+                >
+                  Supprimer
+                </ConfirmButton>
+              </form>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Tableau — desktop */}
+      <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-black/5 bg-white shadow-sm md:block">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="border-b border-black/5 text-xs uppercase tracking-wider text-black/50">
             <tr>
@@ -29,9 +105,6 @@ export default async function AdminVehicles() {
             </tr>
           </thead>
           <tbody className="divide-y divide-black/5">
-            {vehicles.length === 0 && (
-              <tr><td colSpan={5} className="p-10 text-center text-black/50">Aucun véhicule. Ajoutez le premier.</td></tr>
-            )}
             {vehicles.map((v) => (
               <tr key={v.id}>
                 <td className="p-4">
